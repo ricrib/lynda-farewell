@@ -33,10 +33,25 @@
         <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
         <small>One image, up to 8 MB. Please only share photos you have permission to use.</small>
       </label>
-      <label>GIF URL
-        <input name="gif_url" type="url" placeholder="https://…">
-        <small>Paste a link to a GIF hosted elsewhere, for example from Giphy or Tenor.</small>
-      </label>
+      <div class="gif-field">
+        <span class="field-label">GIF <span class="optional-label">(optional)</span></span>
+        <button class="gif-open-button" id="gif-open" type="button" aria-expanded="false" aria-controls="gif-picker">Choose a GIF <span>＋</span></button>
+        <input name="gif_url" id="gif-url" type="hidden" value="">
+        <div class="gif-selected" id="gif-selected" hidden>
+          <img id="gif-selected-image" alt="Selected GIF preview">
+          <button type="button" class="gif-remove" id="gif-remove">Remove GIF</button>
+        </div>
+        <section class="gif-picker" id="gif-picker" hidden aria-label="GIF search">
+          <div class="gif-search-row">
+            <input id="gif-search" type="search" maxlength="50" placeholder="Search GIFs…" autocomplete="off" aria-label="Search GIFs">
+            <button type="button" id="gif-close" class="gif-close" aria-label="Close GIF picker">×</button>
+          </div>
+          <p class="gif-picker-status" id="gif-picker-status" aria-live="polite">Trending GIFs</p>
+          <div class="gif-results" id="gif-results"></div>
+          <div class="giphy-attribution">Powered by <strong>GIPHY</strong></div>
+        </section>
+        <small>Search for a reaction, a memory or a simple goodbye. One GIF per message.</small>
+      </div>
       <label>Song link
         <input name="music_url" type="url" placeholder="Spotify, YouTube or another music link">
         <small>Share a link rather than uploading music.</small>

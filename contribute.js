@@ -7,6 +7,97 @@
     status.style.color = isError ? "#a45f4d" : "";
   }
 
+  const gifPicker = document.getElementById("gif-picker");
+  const gifOpen = document.getElementById("gif-open");
+  const gifSearch = document.getElementById("gif-search");
+  const gifResults = document.getElementById("gif-results");
+  const gifPickerStatus = document.getElementById("gif-picker-status");
+  const gifUrlInput = document.getElementById("gif-url");
+  const gifSelected = document.getElementById("gif-selected");
+  const gifSelectedImage = document.getElementById("gif-selected-image");
+  let gifSearchTimer;
+  let gifRequestController;
+
+  function openGifPicker() {
+    gifPicker.hidden = false;
+    gifOpen.setAttribute("aria-expanded", "true");
+    gifSearch.focus();
+    if (!gifResults.children.length) loadGifs("");
+  }
+
+  function closeGifPicker() {
+    gifPicker.hidden = true;
+    gifOpen.setAttribute("aria-expanded", "false");
+  }
+
+  async function loadGifs(query) {
+    const apiKey = window.LYNDA_GIPHY_API_KEY;
+    if (!apiKey || apiKey.startsWith("YOUR_")) {
+      gifPickerStatus.textContent = "GIF search is not configured yet.";
+      return;
+    }
+    if (gifRequestController) gifRequestController.abort();
+    gifRequestController = new AbortController();
+    gifPickerStatus.textContent = query ? "Searching…" : "Trending GIFs";
+    gifResults.replaceChildren();
+    const endpoint = query
+      ? "https://api.giphy.com/v1/gifs/search"
+      : "https://api.giphy.com/v1/gifs/trending";
+    const params = new URLSearchParams({ api_key: apiKey, limit: "18", rating: "g", bundle: "messaging_non_clips" });
+    if (query) { params.set("q", query); params.set("lang", "en"); }
+    try {
+      const response = await fetch(`${endpoint}?${params.toString()}`, { signal: gifRequestController.signal });
+      if (!response.ok) throw new Error(`GIPHY returned ${response.status}`);
+      const payload = await response.json();
+      const gifs = payload.data || [];
+      if (!gifs.length) {
+        gifPickerStatus.textContent = "No GIFs found. Try another search.";
+        return;
+      }
+      gifPickerStatus.textContent = query ? `Results for “${query}”` : "Trending GIFs";
+      gifs.forEach((gif) => {
+        const imageUrl = gif.images?.fixed_width_small?.url || gif.images?.fixed_width?.url;
+        const originalUrl = gif.images?.original?.url || gif.images?.downsized?.url;
+        if (!imageUrl || !originalUrl) return;
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "gif-choice";
+        choice.setAttribute("aria-label", `Select GIF: ${gif.title || "GIF"}`);
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = gif.title || "GIF option";
+        image.loading = "lazy";
+        choice.append(image);
+        choice.addEventListener("click", () => {
+          gifUrlInput.value = originalUrl;
+          gifSelectedImage.src = originalUrl;
+          gifSelected.hidden = false;
+          gifOpen.textContent = "Change GIF ＋";
+          closeGifPicker();
+        });
+        gifResults.append(choice);
+      });
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error(error);
+      gifPickerStatus.textContent = "GIFs couldn't be loaded. Please try again.";
+    }
+  }
+
+  gifOpen.addEventListener("click", () => gifPicker.hidden ? openGifPicker() : closeGifPicker());
+  document.getElementById("gif-close").addEventListener("click", closeGifPicker);
+  document.getElementById("gif-remove").addEventListener("click", () => {
+    gifUrlInput.value = "";
+    gifSelectedImage.removeAttribute("src");
+    gifSelected.hidden = true;
+    gifOpen.textContent = "Choose a GIF ＋";
+  });
+  gifSearch.addEventListener("input", () => {
+    clearTimeout(gifSearchTimer);
+    const query = gifSearch.value.trim().slice(0, 50);
+    gifSearchTimer = setTimeout(() => loadGifs(query), 450);
+  });
+
   if (!window.supabase || !window.LYNDA_SUPABASE_URL ||
       window.LYNDA_SUPABASE_URL.startsWith("YOUR_")) {
     setStatus("The contribution form is not connected yet. Please check back later.", true);
@@ -59,6 +150,12 @@
       if (result.error) throw result.error;
 
       form.reset();
+      gifUrlInput.value = "";
+      gifSelectedImage.removeAttribute("src");
+      gifSelected.hidden = true;
+      gifOpen.textContent = "Choose a GIF ＋";
+      gifResults.replaceChildren();
+      gifSearch.value = "";
       setStatus("Thank you. Your message has been added to the collection.");
     } catch (error) {
       console.error(error);

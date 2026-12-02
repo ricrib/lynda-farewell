@@ -32,3 +32,26 @@ body { min-height: 100vh; display: flex; flex-direction: column; }
 .delete-button { background: transparent; border: 1px solid #c99a8e; color: #955647; padding: 8px 12px; cursor: pointer; font: 11px "DM Sans", sans-serif; }
 [hidden] { display: none !important; }
 @media (max-width: 580px) { .form-page { margin-top: 62px; } .contribution-form { padding: 22px 18px; } }
+
+/* GIPHY picker */
+.gif-field { position: relative; margin-bottom: 23px; }
+.field-label { display: block; color: var(--ink); font-size: 12px; font-weight: 600; margin-bottom: 9px; }
+.optional-label { color: #8b8173; font-weight: 400; }
+.gif-open-button { border: 1px solid #dcd2c5; background: #fffdfa; color: var(--ink); padding: 12px 14px; width: 100%; text-align: left; cursor: pointer; font: 12px "DM Sans", sans-serif; display: flex; justify-content: space-between; align-items: center; }
+.gif-open-button:hover, .gif-open-button[aria-expanded="true"] { border-color: var(--accent); }
+.gif-open-button span { color: var(--accent); font-size: 18px; }
+.gif-picker { margin-top: 10px; padding: 14px; border: 1px solid #e3d9cc; background: #fffdfa; box-shadow: 0 8px 25px rgba(67,54,38,.06); }
+.gif-search-row { display: flex; gap: 8px; }
+.gif-search-row input { flex: 1; min-width: 0; margin: 0 !important; }
+.gif-close { border: 1px solid #dcd2c5; background: transparent; width: 42px; color: var(--ink); cursor: pointer; font-size: 22px; }
+.gif-picker-status { color: #8b8173; font-size: 10px; margin: 13px 0 9px; }
+.gif-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; max-height: 340px; overflow-y: auto; }
+.gif-choice { padding: 0; border: 2px solid transparent; background: #eee8df; cursor: pointer; min-width: 0; aspect-ratio: 1.35; overflow: hidden; }
+.gif-choice:hover, .gif-choice:focus-visible { border-color: var(--accent); outline: none; }
+.gif-choice img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.giphy-attribution { text-align: right; color: #8b8173; font-size: 9px; margin-top: 10px; }
+.giphy-attribution strong { color: #555; letter-spacing: .04em; }
+.gif-selected { margin-top: 12px; display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.gif-selected img { width: min(220px, 100%); max-height: 150px; object-fit: contain; background: #f2eee8; }
+.gif-remove { border: 0; background: transparent; color: #955647; cursor: pointer; font: 11px "DM Sans", sans-serif; padding: 5px 0; }
+@media (max-width: 420px) { .gif-results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

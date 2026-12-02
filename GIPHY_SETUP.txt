@@ -1,0 +1,12 @@
+GIPHY setup for For Lynda
+
+1. Create a free developer account at https://developers.giphy.com/
+2. Create an API key for a Web integration. A beta key is free and limited to 100 API calls per hour.
+3. In the GitHub repository, open supabase-config.js. Keep the two existing Supabase settings unchanged. Add this line beneath them:
+
+window.LYNDA_GIPHY_API_KEY = "PASTE_YOUR_GIPHY_API_KEY_HERE";
+
+4. Commit the change. Netlify will redeploy automatically.
+5. Open https://forlynda.netlify.app/contribute.html and test the GIF picker.
+
+The key is intended for client-side use by GIPHY. Do not put any Supabase service_role or secret key in this file. The picker requests G-rated GIFs and shows Powered by GIPHY attribution.
