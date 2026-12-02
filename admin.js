@@ -21,7 +21,7 @@
       .order("created_at", { ascending: false });
     if (error) { count.textContent = "Unable to load contributions. Check admin permissions and database update."; console.error(error); return; }
     const approvedCount = data.filter((item) => item.approved).length;
-    count.textContent = `${data.length} contribution${data.length === 1 ? "" : "s"} · ${approvedCount} published · ${data.length - approvedCount} awaiting review`;
+    count.textContent = `${data.length} contribution${data.length === 1 ? "" : "s"} · ${approvedCount} published · ${data.length - approvedCount} unpublished`;
     data.forEach((item) => {
       const article = document.createElement("article"); article.className = "admin-item";
       const meta = document.createElement("div"); meta.className = "admin-meta";
@@ -37,7 +37,7 @@
       if (item.music_url) { const a = document.createElement("a"); a.href = item.music_url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Open music link ↗"; article.append(a); }
       const actions = document.createElement("div"); actions.className = "admin-actions";
       const approval = document.createElement("button"); approval.className = "approval-button"; approval.type = "button";
-      approval.textContent = item.approved ? "Unpublish message" : "Approve and publish";
+      approval.textContent = item.approved ? "Unpublish message" : "Republish message";
       approval.addEventListener("click", async () => {
         approval.disabled = true;
         const { error: updateError } = await client.from("contributions").update({ approved: !item.approved }).eq("id", item.id);
