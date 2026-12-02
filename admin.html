@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eee5">
+  <title>Admin — For Lynda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="forms.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="index.html">A collection of memories</a>
+    <a class="header-link" href="index.html">Public tribute ↗</a>
+  </header>
+  <main class="form-page admin-page">
+    <p class="eyebrow">PRIVATE MANAGEMENT</p>
+    <h1 class="form-title">Message <em>admin.</em></h1>
+    <p class="form-intro">Sign in to review the collection and remove a contribution if necessary.</p>
+    <section id="login-panel" class="admin-panel">
+      <form id="login-form" class="contribution-form">
+        <label>Email
+          <input name="email" type="email" autocomplete="username" required>
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="submit-button" type="submit">Sign in</button>
+        <p class="form-status" id="login-status" role="status"></p>
+      </form>
+    </section>
+    <section id="admin-content" class="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <p id="admin-count"></p>
+        <button id="signout-button" class="quiet-button" type="button">Sign out</button>
+      </div>
+      <div id="admin-list" class="admin-list"></div>
+    </section>
+  </main>
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
