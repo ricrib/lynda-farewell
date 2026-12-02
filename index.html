@@ -16,7 +16,6 @@
     <a class="wordmark" href="#top" aria-label="For Lynda home">A collection of memories</a>
     <a class="header-link" href="#messages">The messages <span aria-hidden="true">↗</span></a>
   </header>
-
   <main id="top">
     <section class="hero">
       <div class="hero-kicker"><span class="kicker-line"></span> WITH GRATITUDE AND FOND MEMORIES <span class="kicker-line"></span></div>
@@ -29,26 +28,22 @@
       <a class="primary-link" href="#messages">Read the messages <span aria-hidden="true">↓</span></a>
       <div class="hero-footer">A small tribute to a remarkable colleague</div>
     </section>
-
     <section class="intro-strip" aria-label="A note of thanks">
       <span class="strip-ornament" aria-hidden="true">✳</span>
       <p>For the conversations, the collaboration, the kindness<br class="desktop-break"> and all the moments in between.</p>
       <span class="strip-ornament" aria-hidden="true">✳</span>
     </section>
-
     <section class="messages-section" id="messages">
       <div class="section-heading">
         <p class="eyebrow">WORDS FROM THE PEOPLE WHO KNOW YOU</p>
         <h2>Messages <em>for you</em></h2>
         <p class="section-description">Different voices, shared appreciation, and memories worth keeping.</p>
       </div>
-
       <div class="message-grid" id="message-grid" aria-live="polite">
-        <!-- Message cards are rendered from messages.js -->
+        <p class="messages-loading">Gathering the messages…</p>
       </div>
       <p class="archive-note">Every message is a little reminder of the difference you made.</p>
     </section>
-
     <section class="closing">
       <div class="closing-flourish" aria-hidden="true">✳</div>
       <p class="eyebrow">WITH THANKS</p>
@@ -57,12 +52,18 @@
       <div class="closing-signoff">With warmest wishes,<br><span>Your colleagues</span></div>
     </section>
   </main>
-
   <footer class="site-footer">
     <span>Made with appreciation for Lynda Warner</span>
     <a href="#top">Back to the beginning ↑</a>
   </footer>
 
+  <dialog class="message-dialog" id="message-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" type="button" aria-label="Close message">×</button>
+    <div class="dialog-content" id="dialog-content"></div>
+  </dialog>
+
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="messages.js"></script>
 </body>
 </html>

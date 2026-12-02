@@ -87,3 +87,18 @@ h2 { font-size: clamp(42px, 6vw, 65px); line-height: 1.05; letter-spacing: -.035
   .site-footer { padding: 20px; flex-direction: column; align-items: center; text-align: center; }
   .desktop-break { display: none; }
 }
+
+/* Live messages and full-message dialog */
+.messages-loading { grid-column: 1 / -1; text-align: center; color: var(--muted); font: italic 17px "Playfair Display", Georgia, serif; padding: 28px 10px; }
+.message-card { display: flex; flex-direction: column; }
+.message-card .message-author { margin-top: auto; padding-top: 20px; }
+.read-message-button { align-self: flex-start; margin-top: 16px; padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; font: 600 10px "DM Sans", sans-serif; letter-spacing: .03em; }
+.read-message-button:hover { text-decoration: underline; }
+.message-dialog { width: min(680px, calc(100% - 28px)); max-width: none; max-height: min(88vh, 900px); overflow: auto; border: 1px solid rgba(146,125,97,.25); padding: clamp(26px, 5vw, 48px); background: var(--white); color: var(--ink); box-shadow: 0 25px 90px rgba(35,29,21,.28); }
+.message-dialog::backdrop { background: rgba(36,32,27,.62); backdrop-filter: blur(3px); }
+.dialog-close { position: sticky; float: right; top: 0; margin: -15px -15px 8px 12px; border: 0; background: transparent; color: var(--muted); font: 32px/1 "DM Sans", sans-serif; cursor: pointer; }
+.dialog-content h2 { font-size: clamp(32px, 6vw, 46px); margin: 0 0 20px; }
+.dialog-message-text { color: #625c52; font-size: 14px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dialog-content .message-author { margin: 25px 0; }
+.dialog-media { display: block; width: 100%; max-height: 460px; object-fit: contain; margin: 18px auto; background: #f0ebe3; }
+@media (max-width: 580px) { .message-dialog { padding: 27px 22px; } .dialog-close { margin: -12px -10px 8px 10px; } }

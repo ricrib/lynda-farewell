@@ -1,60 +1,123 @@
-// Replace these illustrative entries with real contributions before publishing.
-const messages = [
-  {
-    name: "A colleague",
-    title: "Thank you for everything",
-    text: "Working with you has been a wonderful experience. Thank you for the support, the conversations and all the moments that made the working day better. Wishing you every happiness in your next chapter."
-  },
-  {
-    name: "A colleague",
-    title: "Some memories stay forever",
-    text: "The years may pass, teams may change, and offices may become home offices, but the people who make a difference are never forgotten. Thank you for being one of them."
-  },
-  {
-    name: "A colleague",
-    title: "Wishing you a wonderful new chapter",
-    text: "I hope retirement brings you time for the people and things you love, new adventures and plenty of reasons to smile. You will be missed!"
-  }
-];
+(() => {
+  const grid = document.getElementById("message-grid");
+  const dialog = document.getElementById("message-dialog");
+  const dialogContent = document.getElementById("dialog-content");
+  const closeButton = dialog.querySelector(".dialog-close");
+  const PREVIEW_LENGTH = 360;
 
-const grid = document.getElementById("message-grid");
-messages.forEach((message) => {
-  const card = document.createElement("article");
-  card.className = "message-card";
+  const clientReady = window.supabase && window.LYNDA_SUPABASE_URL &&
+    window.LYNDA_SUPABASE_ANON_KEY && !window.LYNDA_SUPABASE_URL.includes("YOUR_");
 
-  const heading = document.createElement("h3");
-  heading.textContent = message.title || "A message for you";
-  const body = document.createElement("p");
-  body.className = "message-text";
-  body.textContent = message.text;
-  const author = document.createElement("p");
-  author.className = "message-author";
-  author.textContent = "— " + message.name;
+  function publicPhotoUrl(path) {
+    if (!path) return "";
+    return window.supabaseClient.storage.from("contribution-photos").getPublicUrl(path).data.publicUrl;
+  }
 
-  card.append(heading, body, author);
+  function addMedia(container, item, full = false) {
+    if (item.photo_path) {
+      const image = document.createElement("img");
+      image.className = full ? "dialog-media" : "message-photo";
+      image.src = publicPhotoUrl(item.photo_path);
+      image.alt = "A photo shared with this message";
+      image.loading = "lazy";
+      container.append(image);
+    }
+    if (item.gif_url) {
+      const gif = document.createElement("img");
+      gif.className = full ? "dialog-media" : "message-photo";
+      gif.src = item.gif_url;
+      gif.alt = "A GIF shared with this message";
+      gif.loading = "lazy";
+      container.append(gif);
+    }
+    if (item.music_url) {
+      const link = document.createElement("a");
+      link.className = "message-media";
+      link.href = item.music_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "♫ A song attached to this memory ↗";
+      container.append(link);
+    }
+  }
 
-  if (message.photo) {
-    const photo = document.createElement("img");
-    photo.className = "message-photo";
-    photo.src = message.photo;
-    photo.alt = message.photoAlt || "A shared memory";
-    card.append(photo);
+  function openMessage(item) {
+    dialogContent.replaceChildren();
+    const title = document.createElement("h2");
+    title.id = "dialog-title";
+    title.textContent = "A message for you";
+    const body = document.createElement("p");
+    body.className = "dialog-message-text";
+    body.textContent = item.message;
+    const author = document.createElement("p");
+    author.className = "message-author";
+    author.textContent = `— ${item.name}`;
+    dialogContent.append(title, body, author);
+    addMedia(dialogContent, item, true);
+    dialog.showModal();
   }
-  if (message.musicUrl) {
-    const music = document.createElement("a");
-    music.className = "message-media";
-    music.href = message.musicUrl;
-    music.target = "_blank";
-    music.rel = "noopener noreferrer";
-    music.textContent = "♫ A song attached to this memory ↗";
-    card.append(music);
+
+  function renderCard(item) {
+    const card = document.createElement("article");
+    card.className = "message-card";
+    const heading = document.createElement("h3");
+    heading.textContent = "A message for you";
+    const body = document.createElement("p");
+    body.className = "message-text";
+    const isLong = item.message.length > PREVIEW_LENGTH;
+    body.textContent = isLong ? `${item.message.slice(0, PREVIEW_LENGTH).trimEnd()}…` : item.message;
+    const author = document.createElement("p");
+    author.className = "message-author";
+    author.textContent = `— ${item.name}`;
+    card.append(heading, body);
+    addMedia(card, item, false);
+    card.append(author);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "read-message-button";
+    open.textContent = isLong ? "Read the full message ↗" : "Open message ↗";
+    open.addEventListener("click", () => openMessage(item));
+    card.append(open);
+    return card;
   }
-  if (message.gifUrl) {
-    const gif = document.createElement("img");
-    gif.className = "message-photo";
-    gif.src = message.gifUrl;
-    gif.alt = "A GIF shared with this message";
-    card.append(gif);
+
+  async function loadMessages() {
+    if (!clientReady) {
+      grid.replaceChildren();
+      const note = document.createElement("p");
+      note.className = "messages-loading";
+      note.textContent = "Messages are temporarily unavailable.";
+      grid.append(note);
+      console.error("Supabase public page configuration is missing.");
+      return;
+    }
+    window.supabaseClient = window.supabase.createClient(window.LYNDA_SUPABASE_URL, window.LYNDA_SUPABASE_ANON_KEY);
+    const { data, error } = await window.supabaseClient.from("contributions")
+      .select("id,name,message,photo_path,gif_url,music_url,created_at")
+      .eq("approved", true)
+      .order("created_at", { ascending: false });
+    grid.replaceChildren();
+    if (error) {
+      console.error("Could not load approved messages:", error);
+      const note = document.createElement("p");
+      note.className = "messages-loading";
+      note.textContent = "Messages are temporarily unavailable.";
+      grid.append(note);
+      return;
+    }
+    if (!data || data.length === 0) {
+      const note = document.createElement("p");
+      note.className = "messages-loading";
+      note.textContent = "The messages will appear here.";
+      grid.append(note);
+      return;
+    }
+    data.forEach((item) => grid.append(renderCard(item)));
   }
-  grid.append(card);
-});
+
+  closeButton.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  loadMessages();
+})();
