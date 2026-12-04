@@ -4,6 +4,7 @@
   const dialogContent = document.getElementById("dialog-content");
   const closeButton = dialog.querySelector(".dialog-close");
   const PREVIEW_LENGTH = 360;
+  const viewButtons = [...document.querySelectorAll(".view-button")];
 
   const clientReady = window.supabase && window.LYNDA_SUPABASE_URL &&
     window.LYNDA_SUPABASE_ANON_KEY && !window.LYNDA_SUPABASE_URL.includes("YOUR_");
@@ -22,13 +23,18 @@
       image.loading = "lazy";
       container.append(image);
     }
-    if (item.gif_url) {
+    if (item.gif_url && full) {
       const gif = document.createElement("img");
-      gif.className = full ? "dialog-media" : "message-photo";
+      gif.className = "dialog-media";
       gif.src = item.gif_url;
       gif.alt = "A GIF shared with this message";
       gif.loading = "lazy";
       container.append(gif);
+    } else if (item.gif_url) {
+      const gifNote = document.createElement("p");
+      gifNote.className = "message-media gif-note";
+      gifNote.textContent = "GIF attached · open message to view";
+      container.append(gifNote);
     }
     if (item.music_url) {
       const link = document.createElement("a");
@@ -113,8 +119,19 @@
       return;
     }
     data.forEach((item) => grid.append(renderCard(item)));
+    setView("scrapbook");
   }
 
+  function setView(view) {
+    grid.classList.toggle("is-memory-book", view === "book");
+    viewButtons.forEach((button) => {
+      const active = button.dataset.view === view;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  viewButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
   closeButton.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();

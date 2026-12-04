@@ -102,3 +102,21 @@ h2 { font-size: clamp(42px, 6vw, 65px); line-height: 1.05; letter-spacing: -.035
 .dialog-content .message-author { margin: 25px 0; }
 .dialog-media { display: block; width: 100%; max-height: 460px; object-fit: contain; margin: 18px auto; background: #f0ebe3; }
 @media (max-width: 580px) { .message-dialog { padding: 27px 22px; } .dialog-close { margin: -12px -10px 8px 10px; } }
+
+
+/* Message display modes: scrapbook wall and memory book */
+.view-switch { display: inline-flex; gap: 4px; padding: 4px; margin-top: 25px; border: 1px solid var(--line); border-radius: 999px; background: rgba(251,249,245,.55); }
+.view-button { border: 0; border-radius: 999px; background: transparent; padding: 10px 18px; color: var(--muted); font: 500 11px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.view-button:hover { color: var(--ink); }
+.view-button.is-active { background: var(--ink); color: var(--white); box-shadow: 0 2px 8px rgba(40,34,27,.12); }
+.message-grid:not(.is-memory-book) { display: block; columns: 3 260px; column-gap: 19px; }
+.message-grid:not(.is-memory-book) .message-card { display: inline-flex; width: 100%; margin: 0 0 19px; break-inside: avoid; vertical-align: top; }
+.message-grid.is-memory-book { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.message-grid.is-memory-book .message-card { width: min(100%, 760px); padding: clamp(30px, 5vw, 58px); min-height: 0; background: #f8f4ed; box-shadow: 0 12px 35px rgba(67,54,38,.06); }
+.message-grid.is-memory-book .message-card:before { font-size: 68px; height: 45px; }
+.message-grid.is-memory-book .message-card h3 { font-size: 27px; }
+.message-grid.is-memory-book .message-text { font-family: "Playfair Display", Georgia, serif; font-size: 16px; line-height: 2; }
+.message-grid.is-memory-book .message-photo { max-height: 390px; object-fit: contain; background: #eee8de; }
+.gif-note { font-style: italic; }
+@media (max-width: 850px) { .message-grid:not(.is-memory-book) { columns: 2 230px; } }
+@media (max-width: 580px) { .message-grid:not(.is-memory-book) { columns: 1; } .view-switch { margin-top: 22px; } .view-button { padding: 9px 14px; } }
